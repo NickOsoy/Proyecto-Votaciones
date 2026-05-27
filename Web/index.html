@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Votaciones</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Pantalla de Login -->
+    <div id="loginScreen" class="container">
+        <div class="login-box">
+            <h1>Sistema de Votaciones</h1>
+            <h3>Iniciar Sesión</h3>
+            <input type="email" id="loginEmail" placeholder="Correo electrónico">
+            <input type="password" id="loginPassword" placeholder="Contraseña">
+            <button onclick="login()">Ingresar</button>
+            <p class="error" id="loginError"></p>
+            <hr>
+            <p><strong>Credenciales de prueba:</strong></p>
+            <p>Admin: admin@votaciones.com / admin123</p>
+            <p>Votante: voter@votaciones.com / voter123</p>
+            <p>Mesa: mesa@votaciones.com / mesa123</p>
+        </div>
+    </div>
+
+    <!-- Panel Principal (oculto hasta login) -->
+    <div id="mainPanel" style="display:none;">
+        <nav class="navbar">
+            <div class="nav-brand">Sistema de Votaciones</div>
+            <div class="nav-menu">
+                <span id="userRoleBadge" class="role-badge"></span>
+                <span id="userEmail"></span>
+                <button onclick="logout()" class="logout-btn">Cerrar Sesión</button>
+            </div>
+        </nav>
+
+        <div class="dashboard">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <button onclick="showSection('usuarios')" id="btnUsuarios">Usuarios</button>
+                <button onclick="showSection('mesas')" id="btnMesas">Mesas</button>
+                <button onclick="showSection('votaciones')" id="btnVotaciones">Votaciones</button>
+                <button onclick="showSection('resultados')" id="btnResultados">Resultados</button>
+                <button onclick="showSection('registrarVotos')" id="btnRegistrarVotos">Registrar Votos</button>
+            </div>
+
+            <!-- Contenido principal -->
+            <div class="content">
+                <!-- Sección Usuarios -->
+                <div id="usuariosSection" class="section">
+                    <h2>Gestión de Usuarios</h2>
+                    <button onclick="showAddUserForm()" class="btn-primary">+ Nuevo Usuario</button>
+                    <div id="addUserForm" class="form-card" style="display:none;">
+                        <h3>Registrar Usuario</h3>
+                        <input type="text" id="newUserName" placeholder="Nombre completo">
+                        <input type="email" id="newUserEmail" placeholder="Correo">
+                        <input type="password" id="newUserPassword" placeholder="Contraseña">
+                        <select id="newUserRole">
+                            <option value="admin">Administrador</option>
+                            <option value="votante">Votante</option>
+                            <option value="mesa">Miembro de Mesa</option>
+                        </select>
+                        <button onclick="createUser()">Guardar</button>
+                        <button onclick="hideAddUserForm()">Cancelar</button>
+                    </div>
+                    <div id="usersList" class="list-container"></div>
+                </div>
+
+                <!-- Sección Mesas -->
+                <div id="mesasSection" class="section" style="display:none;">
+                    <h2>Gestión de Mesas</h2>
+                    <button onclick="showAddMesaForm()" class="btn-primary">+ Nueva Mesa</button>
+                    <div id="addMesaForm" class="form-card" style="display:none;">
+                        <h3>Registrar Mesa</h3>
+                        <input type="text" id="mesaNombre" placeholder="Nombre de la mesa">
+                        <input type="text" id="mesaUbicacion" placeholder="Ubicación">
+                        <select id="mesaEncargado"></select>
+                        <button onclick="createMesa()">Guardar</button>
+                        <button onclick="hideAddMesaForm()">Cancelar</button>
+                    </div>
+                    <div id="mesasList" class="list-container"></div>
+                </div>
+
+                <!-- Sección Votaciones -->
+                <div id="votacionesSection" class="section" style="display:none;">
+                    <h2>Crear Votación</h2>
+                    <div class="form-card">
+                        <input type="text" id="votacionTitulo" placeholder="Título de la votación">
+                        <textarea id="votacionDescripcion" placeholder="Descripción"></textarea>
+                        <input type="date" id="votacionFechaInicio">
+                        <input type="date" id="votacionFechaFin">
+                        <div id="opcionesContainer">
+                            <h4>Opciones de voto</h4>
+                            <div class="opcion-item">
+                                <input type="text" placeholder="Opción 1" id="opcion0">
+                            </div>
+                        </div>
+                        <button onclick="agregarOpcion()">+ Agregar opción</button>
+                        <button onclick="crearVotacion()" class="btn-primary">Crear Votación</button>
+                    </div>
+                    <h3>Votaciones Activas</h3>
+                    <div id="votacionesList" class="list-container"></div>
+                </div>
+
+                <!-- Sección Resultados -->
+                <div id="resultadosSection" class="section" style="display:none;">
+                    <h2>Consultar Resultados</h2>
+                    <select id="selectVotacionResultados" onchange="cargarResultados()">
+                        <option value="">Seleccione una votación</option>
+                    </select>
+                    <div id="resultadosChart" class="chart-container"></div>
+                    <div id="resultadosDetalle"></div>
+                </div>
+
+                <!-- Sección Registrar Votos -->
+                <div id="registrarVotosSection" class="section" style="display:none;">
+                    <h2>Registrar Resultados por Mesa</h2>
+                    <div class="form-card">
+                        <select id="selectMesaVoto" onchange="cargarVotacionesPorMesa()">
+                            <option value="">Seleccione una mesa</option>
+                        </select>
+                        <select id="selectVotacionVoto">
+                            <option value="">Seleccione una votación</option>
+                        </select>
+                        <div id="votacionOpciones"></div>
+                        <button onclick="registrarResultadoMesa()" class="btn-primary">Registrar Votos</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
